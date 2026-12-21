@@ -32,18 +32,40 @@ def view_expenses():
         print("No expenses recorded yet.\n")
 
 
+def category_summary():
+    totals = {}
+    try:
+        with open(FILE_NAME, mode="r") as file:
+            reader = csv.reader(file)
+            for row in reader:
+                category = row[1]
+                amount = float(row[2])
+                # Accumulate spending per category using dictionary lookup
+                totals[category] = totals.get(category, 0) + amount
+
+        print("\n--- Category Summary ---")
+        for category, total in totals.items():
+            print(f"{category:<10} : {total:.2f}")
+        print()
+    except FileNotFoundError:
+        print("No expenses recorded yet.\n")
+
+
 def main():
     while True:
         print("1. Add Expense")
         print("2. View All Expenses")
-        print("3. Exit")
-        choice = input("Choose (1-3): ").strip()
+        print("3. Category Summary")
+        print("4. Exit")
+        choice = input("Choose (1-4): ").strip()
 
         if choice == "1":
             add_expense()
         elif choice == "2":
             view_expenses()
         elif choice == "3":
+            category_summary()
+        elif choice == "4":
             break
         else:
             print("Invalid choice.\n")
