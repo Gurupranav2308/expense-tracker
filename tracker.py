@@ -1,5 +1,6 @@
 import csv
 from datetime import datetime
+import matplotlib.pyplot as plt
 
 FILE_NAME = "expenses.csv"
 
@@ -32,21 +33,47 @@ def view_expenses():
         print("No expenses recorded yet.\n")
 
 
-def category_summary():
+def get_category_totals():
     totals = {}
-    try:
-        with open(FILE_NAME, mode="r") as file:
-            reader = csv.reader(file)
-            for row in reader:
-                category = row[1]
-                amount = float(row[2])
-                # Accumulate spending per category using dictionary lookup
-                totals[category] = totals.get(category, 0) + amount
+    with open(FILE_NAME, mode="r") as file:
+        reader = csv.reader(file)
+        for row in reader:
+            category = row[1]
+            amount = float(row[2])
+            # Accumulate spending per category using dictionary lookup
+            totals[category] = totals.get(category, 0) + amount
+    return totals
 
+
+def category_summary():
+    try:
+        totals = get_category_totals()
         print("\n--- Category Summary ---")
         for category, total in totals.items():
             print(f"{category:<10} : {total:.2f}")
         print()
+    except FileNotFoundError:
+        print("No expenses recorded yet.\n")
+
+
+def plot_expenses():
+    try:
+        totals = get_category_totals()
+        if not totals:
+            print("No expenses to plot yet.\n")
+            return
+
+        categories = list(totals.keys())
+        amounts = list(totals.values())
+
+        # Render bar chart comparing total spending across categories
+        plt.figure(figsize=(8, 5))
+        plt.bar(categories, amounts)
+        plt.title("Spending by Category")
+        plt.xlabel("Category")
+        plt.ylabel("Total Spent")
+        plt.tight_layout()
+        plt.show()
     except FileNotFoundError:
         print("No expenses recorded yet.\n")
 
@@ -56,8 +83,9 @@ def main():
         print("1. Add Expense")
         print("2. View All Expenses")
         print("3. Category Summary")
-        print("4. Exit")
-        choice = input("Choose (1-4): ").strip()
+        print("4. Plot Spending Chart")
+        print("5. Exit")
+        choice = input("Choose (1-5): ").strip()
 
         if choice == "1":
             add_expense()
@@ -66,6 +94,8 @@ def main():
         elif choice == "3":
             category_summary()
         elif choice == "4":
+            plot_expenses()
+        elif choice == "5":
             break
         else:
             print("Invalid choice.\n")
