@@ -1,13 +1,30 @@
 import csv
+import math
 from datetime import datetime
 import matplotlib.pyplot as plt
 
 FILE_NAME = "expenses.csv"
 
 
+def get_valid_amount():
+    while True:
+        raw = input("Amount: ").strip()
+        try:
+            amount = float(raw)
+        except ValueError:
+            print("Invalid amount. Please enter a numeric value.\n")
+            continue
+
+        if not math.isfinite(amount) or amount <= 0:
+            print("Invalid amount. Please enter a positive number greater than 0.\n")
+            continue
+
+        return amount
+
+
 def add_expense():
     category = input("Category (food/travel/study/other): ").strip().lower()
-    amount = float(input("Amount: "))
+    amount = get_valid_amount()
     note = input("Short note: ").strip()
     date = datetime.now().strftime("%Y-%m-%d")
 
@@ -25,6 +42,8 @@ def view_expenses():
             total = 0
             print("\n--- Your Expenses ---")
             for row in reader:
+                if not row:
+                    continue
                 date, category, amount, note = row
                 print(f"{date} | {category:<8} | {amount:<7} | {note}")
                 total += float(amount)
@@ -38,6 +57,8 @@ def get_category_totals():
     with open(FILE_NAME, mode="r") as file:
         reader = csv.reader(file)
         for row in reader:
+            if not row:
+                continue
             category = row[1]
             amount = float(row[2])
             # Accumulate spending per category using dictionary lookup
